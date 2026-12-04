@@ -59,4 +59,51 @@ class $modify(BufferLayer, GJBaseGameLayer) {
 
         auto& s = stateFor(isPlayer1);
         auto player = playerFor(isPlayer1);
-        int ms = static_cast<int>(Mod::get()->getSettingValue
+        int ms = static_cast<int>(Mod::get()->getSettingValue<int64_t>("ventana-ms"));
+
+        if (down) {
+            releaseNow(isPlayer1);
+            s.early = supportedMode(player) && !player->m_isOnGround;
+        }
+        else if (ms > 0 && s.early && supportedMode(player) && !player->m_isOnGround) {
+            s.early = false;
+            s.holding = true;
+            s.landed = false;
+            s.ticks = std::max(1, ms * 240 / 1000);
+            return;  // todavia no soltamos
+        }
+
+        GJBaseGameLayer::handleButton(down, button, isPlayer1);
+    }
+
+    void updateBuffer(bool isPlayer1) {
+        auto& s = stateFor(isPlayer1);
+        if (!s.holding) return;
+
+        auto player = playerFor(isPlayer1);
+        if (s.landed || !supportedMode(player)) {
+            releaseNow(isPlayer1);
+        }
+        else if (player->m_isOnGround) {
+            s.landed = true;  // este paso usa el clic, el siguiente suelta
+        }
+        else if (--s.ticks <= 0) {
+            releaseNow(isPlayer1);
+        }
+    }
+
+    void processCommands(float dt, bool isHalfTick, bool isLastTick) {
+        if (!isHalfTick) {
+            updateBuffer(true);
+            updateBuffer(false);
+        }
+        GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
+    }
+};
+
+class $modify(PlayLayer) {
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        static_cast<BufferLayer*>(static_cast<GJBaseGameLayer*>(this))->clearBuffer();
+    }
+};

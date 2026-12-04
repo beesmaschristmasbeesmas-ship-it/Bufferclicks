@@ -1,0 +1,19 @@
+{
+    "geode": "6.0.0",
+    "gd": { "android": "2.2091" },
+    "id": "jugador.buffer-clics",
+    "name": "Buffer de Clics",
+    "version": "v1.0.0",
+    "developer": "Jugador",
+    "description": "Guarda los clics tempranos y los usa al aterrizar o tocar un orbe.",
+    "settings": {
+        "ventana-ms": {
+            "type": "int",
+            "name": "Ventana (ms)",
+            "description": "Cuanto se guarda un clic temprano. 0 lo desactiva.",
+            "default": 50,
+            "min": 0,
+            "max": 150
+        }
+    }
+}
